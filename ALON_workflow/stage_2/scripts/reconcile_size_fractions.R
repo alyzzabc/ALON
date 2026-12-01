@@ -685,11 +685,11 @@ inside_mono_band <- function(final_geo, lat) {
   
   band_ok <- switch(
     p$geo,
-    tropical      = a < 15,
-    subtropical   = a >= 15 & a < 45,
-    subpolar      = a >= 45 & a < 60,
-    polar         = a >= 60,
-    high_latitude = a >= 45,
+    tropical      = a < tropical_cutoff,
+    subtropical   = a >= tropical_cutoff & a < subpolar_cutoff,
+    subpolar      = a >= subpolar_cutoff & a < polar_cutoff,
+    polar         = a >= polar_cutoff,
+    high_latitude = a >= subpolar_cutoff,
     rep(FALSE, length(lat))
 )
   

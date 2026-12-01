@@ -98,7 +98,8 @@ observations_input  <- as.data.table(observations_input)
 ## --------------------------------------------------------------------- ##
 ##  classify_latitude()                                                  ##
 ##  • Classifies each taxon based on the latitude of its detected peaks. ##
-##  • Assigns every peak to one fine latitude zone using these bounds:   ##
+##  • Assigns every peak to one fine latitude zone using these default   ##
+##    bounds, which are configurable:                                    ##
 ##        tropical:          |lat| < 15                                  ##
 ##        subtropical:       15 ≤ |lat| < 45                             ##
 ##        subpolar:          45 ≤ |lat| < 60                             ##
@@ -121,22 +122,22 @@ classify_latitude <- function(peaks_dt) {
   
   # Reassign coarse zone from Latitude (on *peaks*, not peaks_merged_global)
   peaks[, zone := fifelse(
-    latitude >= 15, "north",
-    fifelse(latitude <= -15, "south", "equatorial")
+    latitude >= tropical_cutoff, "north",
+    fifelse(latitude <= -tropical_cutoff, "south", "equatorial")
   )]
   
   # Reassign fine zone (big_zone) from Latitude (on *peaks*)
   peaks[, big_zone := fcase(
-    abs(latitude) < 15,                        "tropical",
+    abs(latitude) < tropical_cutoff,                        "tropical",
     
-    latitude >= 15 & latitude < 45,            "north_subtropical",
-    latitude <= -15 & latitude > -45,          "south_subtropical",
+    latitude >= tropical_cutoff & latitude < subpolar_cutoff,            "north_subtropical",
+    latitude <= -tropical_cutoff & latitude > -subpolar_cutoff,          "south_subtropical",
     
-    latitude >= 45 & latitude < 60,            "north_subpolar",
-    latitude <= -45 & latitude > -60,          "south_subpolar",
+    latitude >= subpolar_cutoff & latitude < polar_cutoff,            "north_subpolar",
+    latitude <= -subpolar_cutoff & latitude > -polar_cutoff,          "south_subpolar",
     
-    latitude >= 60,                            "north_polar",
-    latitude <= -60,                           "south_polar",
+    latitude >= polar_cutoff,                            "north_polar",
+    latitude <= -polar_cutoff,                           "south_polar",
     
     default = NA_character_
   )]
@@ -186,31 +187,31 @@ tag_exclusivity_multi <- function(classified, obs_input) {
   ## ---- 1. define tag windows & eligible categories --------------------- ##
   tag_spec <- list(
     polar = list(
-      lower = 60, upper = Inf,
+      lower = polar_cutoff, upper = Inf,
       cats  = c("bipolar"),
       label = "polar"
     ),
     
     subpolar = list(
-      lower = 45, upper = 60,
+      lower = subpolar_cutoff, upper = polar_cutoff,
       cats  = c("bi_subpolar"),
       label = "subpolar"
     ),
     
     subtropical = list(
-      lower = 15, upper = 45,
+      lower = tropical_cutoff, upper = subpolar_cutoff,
       cats  = c("bi_subtropical"),
       label = "subtropical"
     ),
     
     high_latitude = list(
-      lower = 45, upper = Inf,
+      lower = subpolar_cutoff, upper = Inf,
       cats  = c("bipolar", "bi_subpolar", "bi_high_latitudes"),
       label = "high_latitude"
     ),
     
     tropical = list(            
-      lower = 0,  upper = 15,
+      lower = 0,  upper = tropical_cutoff,
       cats  = c("tropical"),
       label = "tropical"
     )

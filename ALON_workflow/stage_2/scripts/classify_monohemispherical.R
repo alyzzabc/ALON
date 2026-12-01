@@ -171,7 +171,8 @@ bihem_dt            <- as.data.table(bihem_dt)
 ## --------------------------------------------------------------------- ##
 ##  make_mono_tags()                                                     ##
 ##  • Classifies each taxon based on the latitude of its detected peaks. ##
-##  • Assigns every peak to one fine latitude zone using these bounds:   ##
+##  • Assigns every peak to one fine latitude zone using these default   ##
+##    bounds, which are configurable:                                    ##
 ##        tropical:          |lat| < 15                                  ##
 ##        subtropical:       15 ≤ |lat| < 45                             ##
 ##        subpolar:          45 ≤ |lat| < 60                             ##
@@ -233,7 +234,7 @@ make_mono_tags <- function(peaks_dt,
       lats <- get(lat_col)
       a <- abs(lats)
       
-      is_tropical <- all(a < 15)
+      is_tropical <- all(a < tropical_cutoff)
       
       if (is_tropical) {
         .(valid = TRUE)
@@ -385,11 +386,11 @@ compute_mono_exclusivity <- function(final_tbl,
     
     band_ok <- switch(
       p$geo,
-      tropical      = a < 15,
-      subtropical   = a >= 15 & a < 45,
-      subpolar      = a >= 45 & a < 60,
-      polar         = a >= 60,
-      high_latitude = a >= 45,
+      tropical      = a < tropical_cutoff,
+      subtropical   = a >= tropical_cutoff & a < subpolar_cutoff,
+      subpolar      = a >= subpolar_cutoff & a < polar_cutoff,
+      polar         = a >= polar_cutoff,
+      high_latitude = a >= subpolar_cutoff,
       rep(FALSE, length(lat))
     )
     
