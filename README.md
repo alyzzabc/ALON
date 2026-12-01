@@ -62,7 +62,7 @@ For each taxon:
 | `gamma` | 1 | GAM smoothing penalty multiplier |
 | `cap_quant` | 0.995 | Quantile used to cap positive coverage values |
 | `family` | `gaussian_log1p` | Model family: `gaussian_log1p` or `tweedie` |
-|`min_detections`| 1 | Minimum number of positive detections per taxon required for GAM fitting |
+|`min_detections`| 1 | Minimum number of positive detections per taxon required to enter GAM-fitting stage |
 
 ### Output files:
 1. Intermediate output chunks: `pred_chunk_0001.fst`, `pred_chunk_0002.fst`
