@@ -215,7 +215,7 @@
   dir.create(base_output_dir, recursive = TRUE, showWarnings = FALSE)
 
   ## source worker scripts
-  predict_script <- file.path(script_dir, "predict_peaks.R")
+  predict_script <- file.path(script_dir, "find_peaks.R")
   bihemispherical_script <- file.path(script_dir, "classify_bihemispherical.R")
   monohemispherical_script <- file.path(script_dir, "classify_monohemispherical.R")
   reconcile_script <- file.path(script_dir, "reconcile_size_fractions.R")
